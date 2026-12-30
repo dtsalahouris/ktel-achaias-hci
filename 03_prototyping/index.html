@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ΚΤΕΛ Ν. Αχαΐας — Ηλεκτρονικό Εισιτήριο (Πρωτότυπο)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0f2544;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: #ecfdf5;
+      --accent: #ea580c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --success: #15803d;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 10px 35px rgba(15, 37, 68, 0.12);
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #93c5fd;
+      font-weight: 500;
+    }
+    .lang-toggle {
+      display: flex;
+      background: rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Stepper */
+    .stepper {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 10px 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      position: sticky;
+      top: 52px;
+      z-index: 25;
+    }
+    .step-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 0;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .step-item:disabled { cursor: default; opacity: 0.65; }
+    .step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+    }
+    .step-item.active .step-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+    }
+    .step-item.done .step-dot {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .step-label {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .step-item.active .step-label { color: var(--navy); font-weight: 700; }
+    .step-item.done .step-label { color: var(--success); }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+      padding-bottom: 112px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* Segmented control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Route card */
+    .route-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      position: relative;
+      overflow: hidden;
+    }
+    .route-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 54px 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .route-row + .route-row { border-top: 1px solid var(--border-soft); }
+    .route-row-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .route-row-val { font-size: 15px; font-weight: 700; color: var(--text); }
+    .route-row-val.placeholder { color: var(--muted); font-weight: 500; }
+    .swap-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+    }
+    .swap-btn:active { transform: translateY(-50%) scale(0.95); }
+
+    /* Classic Calendar Field */
+    .date-field-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .date-field-btn:focus-visible { outline: 2px solid var(--primary); }
+
+    /* Passenger & Discount */
+    .pax-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .pax-counter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .circle-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .discount-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .disc-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 54px;
+    }
+    .disc-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .disc-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .disc-card.active .disc-name { color: var(--primary-dark); }
+    .disc-price { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .disc-card.active .disc-price { color: var(--primary-dark); }
+
+    .info-box {
+      background: var(--primary-soft);
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #0f3d38;
+    }
+    .info-box strong { color: var(--primary-dark); }
+
+    .subtle-link {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 0;
+      text-align: center;
+      align-self: center;
+    }
+
+    /* Step 2: Trips */
+    .context-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .context-pill strong { color: var(--navy); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .chip.express.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .trip-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .trip-card.active {
+      border-color: var(--primary);
+      border-width: 2px;
+      background: var(--primary-soft);
+    }
+    .trip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .trip-times {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.3px;
+    }
+    .trip-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .trip-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-express {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-std {
+      background: var(--bg);
+      color: #334155;
+    }
+
+    /* Step 3: Seat Map */
+    .legend-bar {
+      display: flex;
+      justify-content: space-around;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      position: sticky;
+      top: 112px;
+      z-index: 15;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .sw-free { background: #fff; border: 1.5px solid #475569; }
+    .sw-taken { background: #cbd5e1; border: 1.5px solid #cbd5e1; }
+    .sw-sel { background: var(--primary); border: 1.5px solid var(--primary); }
+
+    .bus-cabin {
+      background: var(--surface-soft);
+      border: 2px solid #94a3b8;
+      border-radius: 24px 24px 16px 16px;
+      padding: 14px 12px 16px;
+    }
+    .bus-front {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px dashed var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .col-headers {
+      display: grid;
+      grid-template-columns: 1fr 1fr 24px 1fr 1fr;
+      gap: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .seat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 24px 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 7px;
+      align-items: center;
+    }
+    .aisle-mark {
+      text-align: center;
+      font-size: 11px;
+      color: #cbd5e1;
+      user-select: none;
+    }
+    .seat-btn {
+      height: 40px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+    }
+    .seat-btn:active { transform: scale(0.94); }
+    .seat-free {
+      background: #fff;
+      border: 1.5px solid #475569;
+      color: var(--navy);
+    }
+    .seat-taken {
+      background: #e2e8f0;
+      border: 1.5px solid #cbd5e1;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .seat-selected {
+      background: var(--primary);
+      border: 1.5px solid var(--primary-dark);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.35);
+    }
+
+    /* Step 4: Form */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .form-counter {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .form-counter.ok { color: var(--success); }
+    .form-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+    .form-input.invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .field-error {
+      font-size: 12px;
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .phone-wrap {
+      display: flex;
+      gap: 8px;
+    }
+    .phone-prefix {
+      min-width: 60px;
+      min-height: 46px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Step 5: Boarding Pass */
+    .boarding-pass {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 37, 68, 0.06);
+    }
+    .bp-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .bp-route { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .bp-date { font-size: 12px; color: #cbd5e1; }
+    .bp-edit-btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .bp-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+    .bp-kv-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .bp-kv-val { font-size: 15px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .bp-kv-val.price { color: var(--primary-dark); }
+    .bp-pax {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .bp-edit-link {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .warn-card {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .terms-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+    .terms-box.checked {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+    .terms-box input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      accent-color: var(--success);
+      flex-shrink: 0;
+    }
+
+    /* Sticky Bottom Footer */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-soft);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+    .footer-meta strong { color: var(--navy); }
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-back {
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-primary.pay-ready { background: var(--success); }
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+      max-height: 82dvh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .station-option {
+      width: 100%;
+      padding: 14px 12px;
+      border: none;
+      border-bottom: 1px solid var(--border-soft);
+      background: transparent;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .station-option:active { background: var(--primary-soft); }
+    .station-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    /* Calendar Grid */
+    .cal-month-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-dow { font-size: 12px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-day {
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .cal-day.past { color: #cbd5e1; cursor: not-allowed; }
+    .cal-day.today { border: 1.5px solid var(--primary); color: var(--primary-dark); }
+    .cal-day.selected { background: var(--primary); color: #fff; font-weight: 800; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      max-width: 390px;
+      text-align: center;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .metric-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric-val { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .metric-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 24" width="34" height="22" fill="none">
+            <path d="M2 8L12 16L18 11L24 16L34 6" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 19C12 16 24 16 31 19" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="hdr-title">ΚΤΕΛ Ν. ΑΧΑΪΑΣ</div>
+          <div class="brand-sub" id="hdr-sub">Ηλεκτρονικό Εισιτήριο</div>
+        </div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="btn-el" class="lang-btn active" onclick="setLang('el')">GR</button>
+        <button id="btn-en" class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
+    </header>
+
+    <!-- Persistent Labeled 5-Step Progress Bar -->
+    <nav class="stepper" id="stepper" aria-label="Βήματα κράτησης"></nav>
+
+    <!-- Active Screen -->
+    <main class="main-content" id="main"></main>
+
+    <!-- Sticky Action Footer -->
+    <footer class="sticky-footer" id="footer"></footer>
+  </div>
+
+  <!-- Reusable Bottom Sheet Modal -->
+  <div class="modal-backdrop" id="modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modal-sheet"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // DATA & I18N (Full Parity between Greek and English — Fixes U1 & U2)
+    // =========================================================================
+    const STATIONS = [
+      { id: 'patra', el: 'Πάτρα (ΚΤΕΛ Αχαΐας)', en: 'Patras (KTEL Achaias)', subEl: 'Όθωνος Αμαλίας & Νόρμαν', subEn: 'Othonos Amalias & Norman' },
+      { id: 'athens', el: 'Αθήνα (Σταθμός Κηφισού)', en: 'Athens (Kifisos Station)', subEl: 'Κεντρικός Σταθμός Κηφισού', subEn: 'Central Bus Station Kifisos' },
+      { id: 'thess', el: 'Θεσσαλονίκη (Σταθμός Μακεδονία)', en: 'Thessaloniki (Makedonia Station)', subEl: 'ΚΤΕΛ Μακεδονία', subEn: 'Makedonia Bus Terminal' },
+      { id: 'isthmos', el: 'Ισθμός (Κεντρικό Πρακτορείο)', en: 'Isthmos (Central Agency)', subEl: 'Κόρινθος / Ισθμός', subEn: 'Corinth / Isthmos' }
+    ];
+
+    const DISCOUNTS = [
+      { id: 'full', factor: 1.00, needsId: false,
+        el: 'Ολόκληρο', en: 'Adult Full',
+        hintEl: 'Κανονικό εισιτήριο ενηλίκου (100%). Δεν απαιτείται εκπτωτικό δικαιολογητικό.',
+        hintEn: 'Standard full-fare adult ticket (100%). No concession ID required.' },
+      { id: 'st50', factor: 0.50, needsId: true,
+        el: 'Φοιτητικό -50%', en: 'Student -50%',
+        hintEl: '<strong>Πότε δικαιούσαι -50%:</strong> Για μετακίνηση μεταξύ <strong>έδρας σχολής και τόπου μόνιμης κατοικίας</strong> που αναγράφονται στο ενεργό ακαδημαϊκό σου πάσο.',
+        hintEn: '<strong>Who qualifies for -50%:</strong> Travel between your <strong>university city and home residence</strong> printed on your valid Greek academic Student ID.' },
+      { id: 'st25', factor: 0.75, needsId: true,
+        el: 'Φοιτητικό -25%', en: 'Student -25%',
+        hintEl: '<strong>Πότε δικαιούσαι -25%:</strong> Για <strong>όλες τις υπόλοιπες διαδρομές</strong> εκτός της διαδρομής σχολή–κατοικία, με επίδειξη ενεργού φοιτητικού πάσου.',
+        hintEn: '<strong>Who qualifies for -25%:</strong> Valid for <strong>all other routes</strong> outside your university–home corridor with an active Student ID.' },
+      { id: 'poly', factor: 0.50, needsId: true,
+        el: 'Πολύτεκνο -50%', en: 'Large Family -50%',
+        hintEl: 'Απαιτείται επίδειξη θεωρημένης κάρτας πολυτέκνων κατά την επιβίβαση.',
+        hintEn: 'Valid Greek Large Family card must be presented upon boarding.' },
+      { id: 'amea', factor: 0.50, needsId: true,
+        el: 'ΑΜΕΑ -50%', en: 'Persons w/ Disabilities -50%',
+        hintEl: 'Απαιτείται επίδειξη κάρτας ΑΜΕΑ κατά την επιβίβαση.',
+        hintEn: 'Valid Disability card must be presented upon boarding.' },
+      { id: 'child', factor: 0.50, needsId: false,
+        el: 'Παιδικό -50%', en: 'Child -50%',
+        hintEl: 'Ισχύει για παιδιά ηλικίας 6 έως 12 ετών.',
+        hintEn: 'Valid for children aged 6 to 12 years.' }
+    ];
+
+    const ROUTE_PRICES = {
+      'patra-athens': 22.60, 'athens-patra': 22.60,
+      'patra-thess': 46.00, 'thess-patra': 46.00,
+      'patra-isthmos': 14.00, 'isthmos-patra': 14.00,
+      'athens-isthmos': 9.40, 'isthmos-athens': 9.40,
+      'athens-thess': 43.00, 'thess-athens': 43.00,
+      'thess-isthmos': 44.00, 'isthmos-thess': 44.00
+    };
+
+    function getSchedules(fromId, toId) {
+      const key = `${fromId}-${toId}`;
+      if (key.includes('thess')) {
+        return [
+          { id: 't1', dep: '08:00', arr: '14:15', durEl: '6ω 15λ', durEn: '6h 15m', express: false, stops: 11, seats: 22, period: 'morning' },
+          { id: 't2', dep: '11:30', arr: '17:00', durEl: '5ω 30λ', durEn: '5h 30m', express: true,  stops: 3,  seats: 14, period: 'morning' },
+          { id: 't3', dep: '15:15', arr: '21:30', durEl: '6ω 15λ', durEn: '6h 15m', express: false, stops: 11, seats: 26, period: 'afternoon' },
+          { id: 't4', dep: '16:00', arr: '21:20', durEl: '5ω 20λ', durEn: '5h 20m', express: true,  stops: 3,  seats: 12, period: 'afternoon' },
+          { id: 't5', dep: '19:30', arr: '01:30', durEl: '6ω 00λ', durEn: '6h 00m', express: false, stops: 9,  seats: 31, period: 'evening' }
+        ];
+      }
+      if (key.includes('isthmos')) {
+        return [
+          { id: 'i1', dep: '07:30', arr: '09:15', durEl: '1ω 45λ', durEn: '1h 45m', express: false, stops: 8, seats: 29, period: 'morning' },
+          { id: 'i2', dep: '15:00', arr: '16:45', durEl: '1ω 45λ', durEn: '1h 45m', express: false, stops: 8, seats: 19, period: 'afternoon' },
+          { id: 'i3', dep: '16:30', arr: '18:00', durEl: '1ω 30λ', durEn: '1h 30m', express: true,  stops: 2, seats: 15, period: 'afternoon' },
+          { id: 'i4', dep: '20:00', arr: '21:45', durEl: '1ω 45λ', durEn: '1h 45m', express: false, stops: 8, seats: 34, period: 'evening' }
+        ];
+      }
+      // Default: Patras <-> Athens
+      return [
+        { id: 'a1', dep: '06:00', arr: '08:30', durEl: '2ω 30λ', durEn: '2h 30m', express: true,  stops: 2,  seats: 24, period: 'morning' },
+        { id: 'a2', dep: '09:00', arr: '12:05', durEl: '3ω 05λ', durEn: '3h 05m', express: false, stops: 17, seats: 18, period: 'morning' },
+        { id: 'a3', dep: '11:00', arr: '14:05', durEl: '3ω 05λ', durEn: '3h 05m', express: false, stops: 17, seats: 25, period: 'morning' },
+        { id: 'a4', dep: '14:30', arr: '17:00', durEl: '2ω 30λ', durEn: '2h 30m', express: true,  stops: 2,  seats: 11, period: 'afternoon' },
+        { id: 'a5', dep: '15:00', arr: '18:05', durEl: '3ω 05λ', durEn: '3h 05m', express: false, stops: 17, seats: 33, period: 'afternoon' },
+        { id: 'a6', dep: '15:30', arr: '18:00', durEl: '2ω 30λ', durEn: '2h 30m', express: true,  stops: 2,  seats: 12, period: 'afternoon' },
+        { id: 'a7', dep: '16:00', arr: '19:05', durEl: '3ω 05λ', durEn: '3h 05m', express: false, stops: 17, seats: 28, period: 'afternoon' },
+        { id: 'a8', dep: '17:30', arr: '20:00', durEl: '2ω 30λ', durEn: '2h 30m', express: true,  stops: 2,  seats: 16, period: 'afternoon' },
+        { id: 'a9', dep: '19:30', arr: '22:35', durEl: '3ω 05λ', durEn: '3h 05m', express: false, stops: 14, seats: 21, period: 'evening' },
+        { id: 'a10', dep: '21:00', arr: '23:30', durEl: '2ω 30λ', durEn: '2h 30m', express: true,  stops: 2,  seats: 27, period: 'evening' }
+      ];
+    }
+
+    // Taken seats pattern (realistic, leaving front window seats 5, 8, 16, 20, etc. free)
+    const TAKEN_SEATS = new Set([1,2,3,4,6,7,9,10,11,12,13,17,18,21,23,24,26,27,29,30,31,32,33,35,36,38,39,41,44,45,46,48]);
+
+    const TXT = {
+      el: {
+        hdrTitle: 'ΚΤΕΛ Ν. ΑΧΑΪΑΣ',
+        hdrSub: 'Ηλεκτρονικό Εισιτήριο',
+        steps: ['Διαδρομή', 'Ώρα', 'Θέση', 'Στοιχεία', 'Σύνοψη'],
+        oneway: 'Απλό (One-way)',
+        ret: 'Με επιστροφή',
+        from: 'Αφετηρία (Από)',
+        to: 'Προορισμός (Προς)',
+        selectStation: 'Επιλέξτε σταθμό...',
+        dateTitle: 'Ημερομηνία Αναχώρησης',
+        retDateTitle: 'Ημερομηνία Επιστροφής',
+        paxTitle: 'Επιβάτες & Έκπτωση',
+        paxLabel: 'Επιβάτες',
+        moreDisc: 'Άλλες εκπτώσεις ▾',
+        openTicketLink: 'Έχετε ανοιχτό εισιτήριο προς χρήση;',
+        searchBtn: 'Αναζήτηση Δρομολογίων →',
+        back: 'Πίσω',
+        all: 'Όλα',
+        morning: 'Πρωί',
+        afternoon: 'Απόγευμα 15:00+',
+        evening: 'Βράδυ 19:00+',
+        expressOnly: 'Μόνο Express',
+        stops: 'στάσεις',
+        freeSeats: 'θέσεις ελεύθερες',
+        chooseSeatBtn: 'Επιλογή Θέσης →',
+        pickTripFirst: 'Επιλέξτε ένα δρομολόγιο',
+        free: 'Ελεύθερη',
+        taken: 'Κλεισμένη',
+        selected: 'Επιλεγμένη',
+        driver: 'Οδηγός (Μπροστά)',
+        entrance: 'Είσοδος',
+        win: 'Παρ.',
+        aisle: 'Διαδ.',
+        winFull: 'Παράθυρο',
+        aisleFull: 'Διάδρομος',
+        autoSeat: 'Αυτόματη επιλογή μπροστινής θέσης παράθυρο',
+        toDetailsBtn: 'Συνέχεια στα Στοιχεία →',
+        pickSeatFirst: 'Επιλέξτε θέση στον χάρτη',
+        formIntro: 'Συμπληρώστε μόνο τα απαραίτητα στοιχεία επιβάτη (δεν απαιτείται διεύθυνση χρέωσης).',
+        firstName: 'Όνομα *',
+        lastName: 'Επώνυμο *',
+        email: 'Email (για αποστολή e-ticket) *',
+        phone: 'Κινητό Τηλέφωνο *',
+        passId: 'Αρ. Εκπτωτικής Κάρτας / Πάσου *',
+        toSummaryBtn: 'Σύνοψη Κράτησης →',
+        change: 'Αλλαγή',
+        time: 'Αναχώρηση',
+        seat: 'Θέση',
+        total: 'Σύνολο',
+        notice: 'Η θέση δεσμεύεται προσωρινά για 7 λεπτά κατά την πληρωμή. Κατά την επιβίβαση απαιτείται επίδειξη του εισιτηρίου (στο κινητό ή εκτυπωμένο) και της εκπτωτικής κάρτας (εφόσον υπάρχει έκπτωση).',
+        termsLabel: 'Διάβασα και αποδέχομαι τους Όρους Χρήσης & Πολιτική Ακύρωσης και επιβεβαιώνω ότι θα προσκομίσω το εισιτήριο και τυχόν εκπτωτική κάρτα στην επιβίβαση.',
+        payDisabled: 'Τσεκάρετε τους όρους για πληρωμή',
+        payBtn: 'Πληρωμή Εισιτηρίου',
+        noTrips: 'Δεν βρέθηκαν δρομολόγια με αυτά τα φίλτρα. Πατήστε «Όλα».'
+      },
+      en: {
+        hdrTitle: 'KTEL N. ACHAIAS',
+        hdrSub: 'Online E-Ticket',
+        steps: ['Route', 'Time', 'Seat', 'Details', 'Review'],
+        oneway: 'One-way',
+        ret: 'Return',
+        from: 'Departure (From)',
+        to: 'Destination (To)',
+        selectStation: 'Select station...',
+        dateTitle: 'Departure Date',
+        retDateTitle: 'Return Date',
+        paxTitle: 'Passengers & Discount',
+        paxLabel: 'Passengers',
+        moreDisc: 'More discounts ▾',
+        openTicketLink: 'Have an open ticket to redeem?',
+        searchBtn: 'Search Trips →',
+        back: 'Back',
+        all: 'All',
+        morning: 'Morning',
+        afternoon: 'Afternoon 15:00+',
+        evening: 'Evening 19:00+',
+        expressOnly: 'Express Only',
+        stops: 'stops',
+        freeSeats: 'seats available',
+        chooseSeatBtn: 'Choose Seat →',
+        pickTripFirst: 'Select a trip to continue',
+        free: 'Available',
+        taken: 'Occupied',
+        selected: 'Selected',
+        driver: 'Driver (Front)',
+        entrance: 'Entrance',
+        win: 'Win.',
+        aisle: 'Aisle',
+        winFull: 'Window',
+        aisleFull: 'Aisle',
+        autoSeat: 'Auto-select front window seat',
+        toDetailsBtn: 'Continue to Details →',
+        pickSeatFirst: 'Select a seat on the map',
+        formIntro: 'Enter only the required passenger details (no billing address required).',
+        firstName: 'First Name *',
+        lastName: 'Last Name *',
+        email: 'Email (to receive e-ticket) *',
+        phone: 'Mobile Phone *',
+        passId: 'Student / Discount Card ID *',
+        toSummaryBtn: 'Review Booking →',
+        change: 'Edit',
+        time: 'Departure',
+        seat: 'Seat',
+        total: 'Total',
+        notice: 'Your seat is temporarily held for 7 minutes during payment. Present your e-ticket (mobile or printed) and valid discount ID when boarding.',
+        termsLabel: 'I have read and accept the Terms of Use & Cancellation Policy and confirm I will present my ticket and any applicable discount ID upon boarding.',
+        payDisabled: 'Accept terms above to pay',
+        payBtn: 'Pay Ticket',
+        noTrips: 'No trips match these filters. Tap "All".'
+      }
+    };
+
+    // =========================================================================
+    // APP STATE + SILENT EVALUATION TELEMETRY
+    // =========================================================================
+    const _now = new Date();
+    const _initDay = (_now.getFullYear() === 2026 && _now.getMonth() === 11) ? _now.getDate() : (_now.getFullYear() === 2027 && _now.getMonth() === 0 ? _now.getDate() : 30);
+    const _initMonth = (_now.getFullYear() === 2027 && _now.getMonth() === 0) ? 1 : 12;
+    const _initYear = _initMonth === 1 ? 2027 : 2026;
+
+    const state = {
+      step: 1,
+      maxReachedStep: 1,
+      lang: 'el',
+      tripType: 'oneway',
+      fromId: null,
+      toId: null,
+      day: _initDay,
+      month: _initMonth, // 12 = Dec 2026, 1 = Jan 2027
+      year: _initYear,
+      pax: 1,
+      discountId: 'full',
+      timeFilter: 'all',
+      expressOnly: false,
+      selectedTripId: null,
+      selectedSeat: null,
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      passId: '',
+      errors: {},
+      termsAccepted: false
+    };
+
+    const telemetry = {
+      startedAt: null,
+      endedAt: null,
+      taps: 0,
+      errors: 0,
+      backtracks: 0
+    };
+
+    function markInteraction() {
+      if (!telemetry.startedAt) telemetry.startedAt = Date.now();
+      telemetry.taps++;
+    }
+
+    document.getElementById('app-shell').addEventListener('click', (e) => {
+      if (e.target.closest('button, input, label, .trip-card, .disc-card')) {
+        markInteraction();
+      }
+    });
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function t(key) { return TXT[state.lang][key]; }
+    function getStation(id) { return STATIONS.find(s => s.id === id); }
+    function getDiscount(id) { return DISCOUNTS.find(d => d.id === id) || DISCOUNTS[0]; }
+
+    function unitPrice() {
+      const base = (state.fromId && state.toId) ? (ROUTE_PRICES[`${state.fromId}-${state.toId}`] || 22.60) : 22.60;
+      const mult = state.tripType === 'return' ? 1.85 : 1.0;
+      return base * getDiscount(state.discountId).factor * mult;
+    }
+
+    function totalPrice() {
+      return unitPrice() * state.pax;
+    }
+
+    function fmtPrice(val) {
+      return val.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function fmtDate() {
+      const d = String(state.day).padStart(2, '0');
+      const m = String(state.month).padStart(2, '0');
+      return `${d}/${m}/${state.year}`;
+    }
+
+    function isWindowSeat(n) {
+      return n % 4 === 1 || n % 4 === 0;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function setLang(l) {
+      state.lang = l;
+      document.documentElement.lang = l;
+      document.getElementById('btn-el').classList.toggle('active', l === 'el');
+      document.getElementById('btn-en').classList.toggle('active', l === 'en');
+      document.getElementById('hdr-title').textContent = t('hdrTitle');
+      document.getElementById('hdr-sub').textContent = t('hdrSub');
+      render();
+    }
+
+    function goStep(target) {
+      if (target < state.step) telemetry.backtracks++;
+      state.step = target;
+      if (target > state.maxReachedStep) state.maxReachedStep = target;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      render();
+    }
+
+    // =========================================================================
+    // MODALS (Station Picker, Classic Calendar, More Discounts, Open Ticket, Demo Done)
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modal-sheet').innerHTML = html;
+      document.getElementById('modal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function openStationModal(which) {
+      const title = which === 'from' ? t('from') : t('to');
+      const otherId = which === 'from' ? state.toId : state.fromId;
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${title}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        ${STATIONS.filter(s => s.id !== otherId).map(s => `
+          <button class="station-option" onclick="pickStation('${which}','${s.id}')">
+            <div>
+              <div>${state.lang === 'el' ? s.el : s.en}</div>
+              <div class="station-sub">${state.lang === 'el' ? s.subEl : s.subEn}</div>
+            </div>
+            <span style="color:var(--primary);font-weight:800;">→</span>
+          </button>
+        `).join('')}
+      `);
+    }
+
+    function pickStation(which, id) {
+      if (which === 'from') state.fromId = id;
+      else state.toId = id;
+      state.selectedTripId = null;
+      state.selectedSeat = null;
+      closeModal();
+      render();
+    }
+
+    function swapStations() {
+      const tmp = state.fromId;
+      state.fromId = state.toId;
+      state.toId = tmp;
+      state.selectedTripId = null;
+      render();
+    }
+
+    function openCalendarModal() {
+      const isDec = state.month === 12;
+      const monthName = isDec
+        ? (state.lang === 'el' ? 'Δεκέμβριος 2026' : 'December 2026')
+        : (state.lang === 'el' ? 'Ιανουάριος 2027' : 'January 2027');
+      const dows = state.lang === 'el' ? ['Δ','Τ','Τ','Π','Π','Σ','Κ'] : ['M','T','W','T','F','S','S'];
+      // Dec 2026 starts Tuesday (1 empty); Jan 2027 starts Friday (4 empties)
+      const offset = isDec ? 1 : 4;
+      const daysInMonth = 31;
+
+      let cells = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < offset; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const past = (isDec && _initMonth === 12 && d < _initDay) || (isDec && _initMonth === 1) || (!isDec && _initMonth === 1 && d < _initDay);
+        const sel = d === state.day;
+        const today = (state.month === _initMonth) && (d === _initDay);
+        if (past) {
+          cells += `<button class="cal-day past" disabled>${d}</button>`;
+        } else {
+          cells += `<button class="cal-day ${sel ? 'selected' : ''} ${today && !sel ? 'today' : ''}" onclick="pickDate(${d})">${d}</button>`;
+        }
+      }
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${t('dateTitle')}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="cal-month-nav">
+          <button class="circle-btn" ${isDec ? 'disabled' : ''} onclick="state.month=12;state.year=2026;openCalendarModal()">‹</button>
+          <strong style="font-size:15px;">${monthName}</strong>
+          <button class="circle-btn" ${!isDec ? 'disabled' : ''} onclick="state.month=1;state.year=2027;openCalendarModal()">›</button>
+        </div>
+        <div class="cal-grid">${cells}</div>
+      `);
+    }
+
+    function pickDate(d) {
+      state.day = d;
+      closeModal();
+      render();
+    }
+
+    function openMoreDiscountsModal() {
+      const others = DISCOUNTS.filter(d => !['full','st50','st25'].includes(d.id));
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${state.lang === 'el' ? 'Άλλες Εκπτωτικές Κατηγορίες' : 'Other Discount Categories'}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        ${others.map(d => `
+          <button class="station-option" onclick="state.discountId='${d.id}';closeModal();render()">
+            <div>
+              <div>${state.lang === 'el' ? d.el : d.en}</div>
+              <div class="station-sub">${state.lang === 'el' ? d.hintEl : d.hintEn}</div>
+            </div>
+            <strong style="color:var(--primary-dark);">${fmtPrice((ROUTE_PRICES[`${state.fromId}-${state.toId}`] || 22.60) * d.factor)}</strong>
+          </button>
+        `).join('')}
+      `);
+    }
+
+    function openOpenTicketInfo() {
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${state.lang === 'el' ? 'Χρήση Ανοιχτού Εισιτηρίου' : 'Redeem Open Ticket'}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:0;">
+          ${state.lang === 'el'
+            ? 'Εισαγάγετε τον κωδικό του ανοιχτού εισιτηρίου σας χωρίς να χαθούν τα στοιχεία της τρέχουσας αναζήτησης.'
+            : 'Enter your open ticket code without losing your current route selection.'}
+        </p>
+        <input class="form-input" placeholder="${state.lang === 'el' ? 'π.χ. OPEN-123456' : 'e.g. OPEN-123456'}" />
+        <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="closeModal()">${state.lang === 'el' ? 'Επιστροφή στην κράτηση' : 'Back to booking'}</button>
+      `);
+    }
+
+    function openCompletionModal() {
+      if (!telemetry.endedAt) telemetry.endedAt = Date.now();
+      const elapsedSec = telemetry.startedAt ? Math.round((telemetry.endedAt - telemetry.startedAt) / 1000) : 0;
+      const fromSt = getStation(state.fromId);
+      const toSt = getStation(state.toId);
+      const trips = getSchedules(state.fromId, state.toId);
+      const tr = trips.find(x => x.id === state.selectedTripId);
+      const disc = getDiscount(state.discountId);
+
+        const routeParam = (state.fromId === 'patra' && state.toId === 'thess')
+          ? 'R2 (Πάτρα->Θεσσαλονίκη)'
+          : (state.fromId === 'athens' && state.toId === 'patra')
+            ? 'R2 (Αθήνα->Πάτρα)'
+            : 'R1 (Πάτρα->Αθήνα)';
+        const evalUrl = `../04_evaluation/sus_tlx_form.html?mode=New_Only&time=${elapsedSec}&taps=${telemetry.taps}&err=${telemetry.errors}&back=${telemetry.backtracks}&route=${encodeURIComponent(routeParam)}`;
+
+        openModal(`
+        <div class="modal-head">
+          <div class="modal-title" style="color:var(--success);">✓ ${state.lang === 'el' ? 'Ολοκλήρωση Δοκιμής (Demo)' : 'Prototype Test Complete'}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:13.5px;line-height:1.5;margin:0 0 12px;">
+          ${state.lang === 'el'
+            ? 'Φτάσατε επιτυχώς στο τελικό βήμα πριν την πληρωμή. Δεν έγινε καμία χρέωση ή πραγματική κράτηση.'
+            : 'You successfully reached the final step before payment. No real booking or charge was made.'}
+        </p>
+        <div class="info-box" style="margin-bottom:12px;">
+          <strong>${state.lang === 'el' ? fromSt.el : fromSt.en} → ${state.lang === 'el' ? toSt.el : toSt.en}</strong><br/>
+          ${fmtDate()} • ${tr.dep} (${tr.express ? 'Express' : (state.lang==='el'?'Απλό':'Standard')}) • ${t('seat')} #${state.selectedSeat}<br/>
+          ${state.firstName} ${state.lastName} • ${state.lang==='el'?disc.el:disc.en} • <strong>${fmtPrice(totalPrice())}</strong>
+        </div>
+
+        <details style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;">
+          <summary style="font-size:12.5px;font-weight:700;color:var(--navy);cursor:pointer;">
+            Μετρήσεις Αξιολόγησης (Μόνο για τον Ερευνητή)
+          </summary>
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="metric-val">${elapsedSec}s</div><div class="metric-lbl">Χρόνος</div></div>
+            <div class="metric-box"><div class="metric-val">${telemetry.taps}</div><div class="metric-lbl">Σύνολο Taps</div></div>
+            <div class="metric-box"><div class="metric-val">${telemetry.errors}</div><div class="metric-lbl">Σφάλματα</div></div>
+            <div class="metric-box"><div class="metric-val">${telemetry.backtracks}</div><div class="metric-lbl">Πισωγυρίσματα</div></div>
+          </div>
+        </details>
+
+        <a href="${evalUrl}" class="btn-primary" style="display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;margin-bottom:8px;background:var(--navy);">
+          Συνέχεια στη Φόρμα SUS & NASA-TLX →
+        </a>
+
+        <button class="btn-primary" style="width:100%;" onclick="resetAll()">
+          ${state.lang === 'el' ? 'Νέα Δοκιμή (Reset)' : 'Start New Test (Reset)'}
+        </button>
+      `);
+    }
+
+    function resetAll() {
+      state.step = 1;
+      state.maxReachedStep = 1;
+      state.fromId = null;
+      state.toId = null;
+      state.day = _initDay;
+      state.month = _initMonth;
+      state.year = _initYear;
+      state.pax = 1;
+      state.discountId = 'full';
+      state.timeFilter = 'all';
+      state.expressOnly = false;
+      state.selectedTripId = null;
+      state.selectedSeat = null;
+      state.firstName = '';
+      state.lastName = '';
+      state.email = '';
+      state.phone = '';
+      state.passId = '';
+      state.errors = {};
+      state.termsAccepted = false;
+      telemetry.startedAt = null;
+      telemetry.endedAt = null;
+      telemetry.taps = 0;
+      telemetry.errors = 0;
+      telemetry.backtracks = 0;
+      closeModal();
+      render();
+    }
+
+    // =========================================================================
+    // VALIDATION & ACTIONS
+    // =========================================================================
+    function handleStep1Next() {
+      if (!state.fromId || !state.toId) {
+        telemetry.errors++;
+        showToast(state.lang === 'el' ? 'Επιλέξτε αφετηρία και προορισμό.' : 'Please select departure and destination.');
+        return;
+      }
+      goStep(2);
+    }
+
+    function selectTrip(id) {
+      state.selectedTripId = id;
+      render(); // ZERO auto-scroll! (Fixes U4)
+    }
+
+    function handleStep2Next() {
+      if (!state.selectedTripId) {
+        telemetry.errors++;
+        showToast(t('pickTripFirst'));
+        return;
+      }
+      goStep(3);
+    }
+
+    function selectSeat(n) {
+      if (TAKEN_SEATS.has(n)) {
+        telemetry.errors++;
+        showToast(state.lang === 'el'
+          ? `Η θέση ${n} είναι δεσμευμένη. Επιλέξτε μια λευκή ελεύθερη θέση.`
+          : `Seat ${n} is occupied. Choose a white available seat.`);
+        return;
+      }
+      state.selectedSeat = n;
+      render();
+    }
+
+    function autoSelectFrontWindow() {
+      for (let n = 1; n <= 48; n++) {
+        if (!TAKEN_SEATS.has(n) && isWindowSeat(n)) {
+          state.selectedSeat = n;
+          showToast(state.lang === 'el' ? `Επιλέχθηκε η θέση ${n} (Παράθυρο).` : `Selected seat ${n} (Window).`);
+          render();
+          return;
+        }
+      }
+    }
+
+    function handleStep3Next() {
+      if (!state.selectedSeat) {
+        telemetry.errors++;
+        showToast(t('pickSeatFirst'));
+        return;
+      }
+      goStep(4);
+    }
+
+    function validateForm() {
+      const errs = {};
+      const disc = getDiscount(state.discountId);
+      if (!state.firstName.trim()) errs.firstName = state.lang === 'el' ? 'Συμπληρώστε το όνομα.' : 'First name is required.';
+      if (!state.lastName.trim()) errs.lastName = state.lang === 'el' ? 'Συμπληρώστε το επώνυμο.' : 'Last name is required.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) errs.email = state.lang === 'el' ? 'Εισαγάγετε έγκυρο email.' : 'Enter a valid email address.';
+      const digits = state.phone.replace(/\D/g, '');
+      if (digits.length !== 10) errs.phone = state.lang === 'el' ? 'Το τηλέφωνο πρέπει να έχει 10 ψηφία.' : 'Phone must be 10 digits.';
+      if (disc.needsId && state.passId.trim().length < 4) errs.passId = state.lang === 'el' ? 'Συμπληρώστε τον αριθμό πάσου / εκπτωτικής κάρτας.' : 'Enter your discount/student card ID.';
+
+      state.errors = errs;
+      if (Object.keys(errs).length > 0) {
+        telemetry.errors++;
+        render();
+        return false;
+      }
+      return true;
+    }
+
+    function handleStep4Next() {
+      if (validateForm()) goStep(5);
+    }
+
+    // =========================================================================
+    // RENDERER
+    // =========================================================================
+    function renderStepper() {
+      const steps = t('steps');
+      document.getElementById('stepper').innerHTML = steps.map((lbl, idx) => {
+        const n = idx + 1;
+        const active = n === state.step;
+        const done = n < state.step;
+        const clickable = n <= state.maxReachedStep && n !== state.step;
+        return `
+          <button class="step-item ${active ? 'active' : ''} ${done ? 'done' : ''}"
+            ${clickable ? `onclick="goStep(${n})"` : 'disabled'}>
+            <span class="step-dot">${done ? '✓' : n}</span>
+            <span class="step-label">${lbl}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      renderStepper();
+      const main = document.getElementById('main');
+      const footer = document.getElementById('footer');
+      const fromSt = getStation(state.fromId);
+      const toSt = getStation(state.toId);
+      const disc = getDiscount(state.discountId);
+
+      // ---------------- STEP 1 ----------------
+      if (state.step === 1) {
+        const base = (state.fromId && state.toId) ? (ROUTE_PRICES[`${state.fromId}-${state.toId}`] || 22.60) : 22.60;
+        const isOtherDisc = !['full','st50','st25'].includes(state.discountId);
+
+        main.innerHTML = `
+          <div class="segmented" role="tablist">
+            <button class="seg-btn ${state.tripType==='oneway'?'active':''}" onclick="state.tripType='oneway';render()">${t('oneway')}</button>
+            <button class="seg-btn ${state.tripType==='return'?'active':''}" onclick="state.tripType='return';render()">${t('ret')}</button>
+          </div>
+
+          <div>
+            <div class="section-title">${state.lang==='el'?'Διαδρομή':'Route'}</div>
+            <div class="route-card">
+              <button class="route-row" onclick="openStationModal('from')">
+                <span class="route-row-lbl">${t('from')}</span>
+                <span class="route-row-val ${fromSt?'':'placeholder'}">${fromSt ? (state.lang==='el'?fromSt.el:fromSt.en) : t('selectStation')}</span>
+              </button>
+              <button class="route-row" onclick="openStationModal('to')">
+                <span class="route-row-lbl">${t('to')}</span>
+                <span class="route-row-val ${toSt?'':'placeholder'}">${toSt ? (state.lang==='el'?toSt.el:toSt.en) : t('selectStation')}</span>
+              </button>
+              <button class="swap-btn" onclick="swapStations()" aria-label="Swap">⇅</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">${t('dateTitle')}</div>
+            <button class="date-field-btn" onclick="openCalendarModal()">
+              <span>${fmtDate()}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
+          </div>
+
+          <div>
+            <div class="section-title">${t('paxTitle')}</div>
+            <div class="pax-bar">
+              <span style="font-size:14px;font-weight:700;color:var(--navy);">${t('paxLabel')}</span>
+              <div class="pax-counter">
+                <button class="circle-btn" ${state.pax<=1?'disabled':''} onclick="state.pax=Math.max(1,state.pax-1);render()">−</button>
+                <strong style="font-size:16px;min-width:20px;text-align:center;">${state.pax}</strong>
+                <button class="circle-btn" ${state.pax>=4?'disabled':''} onclick="state.pax=Math.min(4,state.pax+1);render()">+</button>
+              </div>
+            </div>
+
+            <div class="discount-grid">
+              ${['full','st50','st25'].map(id => {
+                const d = getDiscount(id);
+                return `
+                  <button class="disc-card ${state.discountId===id?'active':''}" onclick="state.discountId='${id}';render()">
+                    <span class="disc-name">${state.lang==='el'?d.el:d.en}</span>
+                    <span class="disc-price">${fmtPrice(base * d.factor)}</span>
+                  </button>
+                `;
+              }).join('')}
+              <button class="disc-card ${isOtherDisc?'active':''}" onclick="openMoreDiscountsModal()">
+                <span class="disc-name">${isOtherDisc ? (state.lang==='el'?disc.el:disc.en) : t('moreDisc')}</span>
+                <span class="disc-price">${isOtherDisc ? fmtPrice(base * disc.factor) : (state.lang==='el'?'Πολύτεκνο, ΑΜΕΑ, Παιδικό':'Family, Disabled, Child')}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="info-box">
+            ${state.lang === 'el' ? disc.hintEl : disc.hintEn}
+          </div>
+
+          <button class="subtle-link" onclick="openOpenTicketInfo()">${t('openTicketLink')}</button>
+        `;
+
+        footer.innerHTML = `
+          <div class="footer-actions">
+            <button class="btn-primary" onclick="handleStep1Next()">${t('searchBtn')}</button>
+          </div>
+        `;
+      }
+
+      // ---------------- STEP 2 ----------------
+      else if (state.step === 2) {
+        const allTrips = getSchedules(state.fromId, state.toId);
+        const filtered = allTrips.filter(tr => {
+          if (state.timeFilter !== 'all' && tr.period !== state.timeFilter) return false;
+          if (state.expressOnly && !tr.express) return false;
+          return true;
+        });
+        const selTrip = allTrips.find(x => x.id === state.selectedTripId);
+
+        main.innerHTML = `
+          <div class="context-pill">
+            <span><strong>${(state.lang==='el'?fromSt.el:fromSt.en).split(' (')[0]} → ${(state.lang==='el'?toSt.el:toSt.en).split(' (')[0]}</strong> • ${fmtDate()}</span>
+            <strong>${state.pax} × ${state.lang==='el'?disc.el:disc.en}</strong>
+          </div>
+
+          <div class="filter-row">
+            <button class="chip ${state.timeFilter==='all'?'active':''}" onclick="state.timeFilter='all';render()">${t('all')}</button>
+            <button class="chip ${state.timeFilter==='morning'?'active':''}" onclick="state.timeFilter='morning';render()">${t('morning')}</button>
+            <button class="chip ${state.timeFilter==='afternoon'?'active':''}" onclick="state.timeFilter='afternoon';render()">${t('afternoon')}</button>
+            <button class="chip ${state.timeFilter==='evening'?'active':''}" onclick="state.timeFilter='evening';render()">${t('evening')}</button>
+            <button class="chip express ${state.expressOnly?'active':''}" onclick="state.expressOnly=!state.expressOnly;render()">⚡ ${t('expressOnly')}</button>
+          </div>
+
+          ${filtered.length === 0
+            ? `<div class="info-box">${t('noTrips')}</div>`
+            : filtered.map(tr => `
+              <div class="trip-card ${state.selectedTripId===tr.id?'active':''}" onclick="selectTrip('${tr.id}')">
+                <div class="trip-top">
+                  <div class="trip-times">${tr.dep} → ${tr.arr}</div>
+                  <div class="trip-price">${fmtPrice(totalPrice())}</div>
+                </div>
+                <div class="trip-meta">
+                  <span class="badge ${tr.express?'badge-express':'badge-std'}">
+                    ${tr.express ? 'Express' : (state.lang==='el'?'Απλό':'Standard')} • ${state.lang==='el'?tr.durEl:tr.durEn}
+                  </span>
+                  <span>${tr.stops} ${t('stops')} • ${tr.seats} ${t('freeSeats')}</span>
+                </div>
+              </div>
+            `).join('')
+          }
+        `;
+
+        footer.innerHTML = `
+          ${selTrip ? `<div class="footer-meta"><span>${state.lang==='el'?'Επιλεγμένο:':'Selected:'} <strong>${selTrip.dep} ${selTrip.express?'Express':''}</strong></span><strong>${fmtPrice(totalPrice())}</strong></div>` : ''}
+          <div class="footer-actions">
+            <button class="btn-back" onclick="goStep(1)">← ${t('back')}</button>
+            <button class="btn-primary" ${selTrip?'':'disabled'} onclick="handleStep2Next()">${selTrip ? t('chooseSeatBtn') : t('pickTripFirst')}</button>
+          </div>
+        `;
+      }
+
+      // ---------------- STEP 3 ----------------
+      else if (state.step === 3) {
+        let rowsHtml = '';
+        for (let r = 0; r < 12; r++) {
+          const base = r * 4;
+          const nums = [base+1, base+2, null, base+3, base+4];
+          rowsHtml += `<div class="seat-row">
+            ${nums.map(n => {
+              if (n === null) return `<div class="aisle-mark">${r+1}</div>`;
+              const taken = TAKEN_SEATS.has(n);
+              const sel = state.selectedSeat === n;
+              const cls = sel ? 'seat-selected' : (taken ? 'seat-taken' : 'seat-free');
+              return `<button class="seat-btn ${cls}" onclick="selectSeat(${n})">${n}</button>`;
+            }).join('')}
+          </div>`;
+        }
+
+        main.innerHTML = `
+          <div class="legend-bar">
+            <span class="legend-item"><span class="legend-swatch sw-free"></span>${t('free')}</span>
+            <span class="legend-item"><span class="legend-swatch sw-taken"></span>${t('taken')}</span>
+            <span class="legend-item"><span class="legend-swatch sw-sel"></span>${t('selected')}</span>
+          </div>
+
+          <button class="subtle-link" onclick="autoSelectFrontWindow()">${t('autoSeat')}</button>
+
+          <div class="bus-cabin">
+            <div class="bus-front">
+              <span>${t('driver')}</span>
+              <span>${t('entrance')}</span>
+            </div>
+            <div class="col-headers">
+              <span>${t('win')}</span><span>${t('aisle')}</span><span></span><span>${t('aisle')}</span><span>${t('win')}</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+
+        const seatPos = state.selectedSeat ? (isWindowSeat(state.selectedSeat) ? t('winFull') : t('aisleFull')) : '';
+        footer.innerHTML = `
+          ${state.selectedSeat ? `<div class="footer-meta"><span>${t('seat')}: <strong>#${state.selectedSeat} (${seatPos})</strong></span><strong>${fmtPrice(totalPrice())}</strong></div>` : ''}
+          <div class="footer-actions">
+            <button class="btn-back" onclick="goStep(2)">← ${t('back')}</button>
+            <button class="btn-primary" ${state.selectedSeat?'':'disabled'} onclick="handleStep3Next()">${state.selectedSeat ? t('toDetailsBtn') : t('pickSeatFirst')}</button>
+          </div>
+        `;
+      }
+
+      // ---------------- STEP 4 ----------------
+      else if (state.step === 4) {
+        const phoneDigits = state.phone.replace(/\D/g, '').length;
+        main.innerHTML = `
+          <div class="info-box">${t('formIntro')}</div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-fn">${t('firstName')}</label>
+            <input id="inp-fn" class="form-input ${state.errors.firstName?'invalid':''}" value="${state.firstName}"
+              placeholder="${state.lang==='el'?'π.χ. Γιώργος':'e.g. Giorgos'}"
+              oninput="state.firstName=this.value;delete state.errors.firstName;this.classList.remove('invalid')" />
+            ${state.errors.firstName ? `<div class="field-error">${state.errors.firstName}</div>` : ''}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-ln">${t('lastName')}</label>
+            <input id="inp-ln" class="form-input ${state.errors.lastName?'invalid':''}" value="${state.lastName}"
+              placeholder="${state.lang==='el'?'π.χ. Παπαδόπουλος':'e.g. Papadopoulos'}"
+              oninput="state.lastName=this.value;delete state.errors.lastName;this.classList.remove('invalid')" />
+            ${state.errors.lastName ? `<div class="field-error">${state.errors.lastName}</div>` : ''}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-em">${t('email')}</label>
+            <input id="inp-em" type="email" inputmode="email" class="form-input ${state.errors.email?'invalid':''}" value="${state.email}"
+              placeholder="test.user@example.com"
+              oninput="state.email=this.value;delete state.errors.email;this.classList.remove('invalid')" />
+            ${state.errors.email ? `<div class="field-error">${state.errors.email}</div>` : ''}
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label" for="inp-ph">${t('phone')}</label>
+              <span id="ph-cnt" class="form-counter ${phoneDigits===10?'ok':''}">${phoneDigits}/10 ${phoneDigits===10?'✓':''}</span>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-prefix">+30</div>
+              <input id="inp-ph" type="tel" inputmode="numeric" maxlength="10" class="form-input ${state.errors.phone?'invalid':''}" value="${state.phone}"
+                placeholder="6900000000"
+                oninput="state.phone=this.value.replace(/\\D/g,'').slice(0,10);this.value=state.phone;delete state.errors.phone;this.classList.remove('invalid');const c=document.getElementById('ph-cnt');c.textContent=state.phone.length+'/10'+(state.phone.length===10?' ✓':'');c.className='form-counter'+(state.phone.length===10?' ok':'')" />
+            </div>
+            ${state.errors.phone ? `<div class="field-error">${state.errors.phone}</div>` : ''}
+          </div>
+
+          ${disc.needsId ? `
+            <div class="form-group">
+              <label class="form-label" for="inp-pass">${t('passId')} (${state.lang==='el'?disc.el:disc.en})</label>
+              <input id="inp-pass" inputmode="numeric" class="form-input ${state.errors.passId?'invalid':''}" value="${state.passId}"
+                placeholder="123456789012"
+                oninput="state.passId=this.value;delete state.errors.passId;this.classList.remove('invalid')" />
+              ${state.errors.passId ? `<div class="field-error">${state.errors.passId}</div>` : ''}
+            </div>
+          ` : ''}
+        `;
+
+        footer.innerHTML = `
+          <div class="footer-actions">
+            <button class="btn-back" onclick="goStep(3)">← ${t('back')}</button>
+            <button class="btn-primary" onclick="handleStep4Next()">${t('toSummaryBtn')}</button>
+          </div>
+        `;
+      }
+
+      // ---------------- STEP 5 ----------------
+      else if (state.step === 5) {
+        const trips = getSchedules(state.fromId, state.toId);
+        const tr = trips.find(x => x.id === state.selectedTripId) || trips[0];
+        const seatPos = isWindowSeat(state.selectedSeat) ? t('winFull') : t('aisleFull');
+
+        main.innerHTML = `
+          <div class="boarding-pass">
+            <div class="bp-header">
+              <div>
+                <div class="bp-date">${fmtDate()} • ${tr.express ? 'Express' : (state.lang==='el'?'Απλό':'Standard')}</div>
+                <div class="bp-route">${(state.lang==='el'?fromSt.el:fromSt.en).split(' (')[0]} → ${(state.lang==='el'?toSt.el:toSt.en).split(' (')[0]}</div>
+              </div>
+              <button class="bp-edit-btn" onclick="goStep(1)">${t('change')}</button>
+            </div>
+            <div class="bp-body">
+              <div class="bp-grid">
+                <div>
+                  <div class="bp-kv-lbl">${t('time')}</div>
+                  <div class="bp-kv-val">${tr.dep}</div>
+                </div>
+                <div>
+                  <div class="bp-kv-lbl">${t('seat')}</div>
+                  <div class="bp-kv-val">#${state.selectedSeat} (${seatPos.slice(0,3)}.)</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="bp-kv-lbl">${t('total')}</div>
+                  <div class="bp-kv-val price">${fmtPrice(totalPrice())}</div>
+                </div>
+              </div>
+              <div class="bp-pax">
+                <div>
+                  <strong>${state.firstName} ${state.lastName}</strong><br/>
+                  <span style="color:var(--muted);">${state.pax} × ${state.lang==='el'?disc.el:disc.en}${disc.needsId ? ` • ID: ${state.passId}` : ''}</span><br/>
+                  <span style="color:var(--muted);font-size:12px;">${state.email} • +30 ${state.phone}</span>
+                </div>
+                <button class="bp-edit-link" onclick="goStep(4)">${t('change')}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="warn-card">${t('notice')}</div>
+
+          <label class="terms-box ${state.termsAccepted?'checked':''}">
+            <input type="checkbox" ${state.termsAccepted?'checked':''} onchange="state.termsAccepted=this.checked;if(this.checked && !telemetry.endedAt){telemetry.endedAt=Date.now();}render()" />
+            <span>${t('termsLabel')}</span>
+          </label>
+        `;
+
+        footer.innerHTML = `
+          <div class="footer-actions">
+            <button class="btn-back" onclick="goStep(4)">← ${t('back')}</button>
+            <button class="btn-primary ${state.termsAccepted?'pay-ready':''}" ${state.termsAccepted?'':'disabled'} onclick="openCompletionModal()">
+              ${state.termsAccepted ? `${t('payBtn')} (${fmtPrice(totalPrice())})` : t('payDisabled')}
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // Support URL param ?lang=en to mirror real English-default devices cleanly in Phase 4!
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('lang') === 'en') {
+      state.lang = 'en';
+      document.getElementById('btn-el').classList.remove('active');
+      document.getElementById('btn-en').classList.add('active');
+      document.getElementById('hdr-title').textContent = TXT.en.hdrTitle;
+      document.getElementById('hdr-sub').textContent = TXT.en.hdrSub;
+    }
+
+    render();
+  </script>
+</body>
+</html>

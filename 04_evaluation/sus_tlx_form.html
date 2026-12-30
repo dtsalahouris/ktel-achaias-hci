@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Φάση 4 (Evaluation) — Συγκατάθεση, SUS & NASA-TLX</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --soft: #f8fafc;
+      --navy: #0f2544;
+      --primary: #0d9488;
+      --primary-soft: #ecfdf5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 4px 0 0; font-size: 12.5px; color: #cbd5e1; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      position: sticky;
+      top: 6px;
+      z-index: 20;
+      background: var(--bg);
+      padding: 4px 0;
+    }
+    .tab {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--navy);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hidden { display: none !important; }
+    h2 { margin: 0; font-size: 16px; color: var(--navy); }
+    h3 { margin: 6px 0 0; font-size: 14px; color: var(--primary); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--navy); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .consent-box {
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .check-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .check-row input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
+
+    /* SUS Likert */
+    .sus-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sus-q { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .likert {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .likert-btn {
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--navy);
+    }
+    .likert-btn.sel {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .scale-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* NASA-TLX Sliders */
+    .tlx-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tlx-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .tlx-desc { font-size: 11.5px; color: var(--muted); }
+    input[type="range"] { padding: 0; accent-color: var(--primary); height: 28px; }
+
+    .score-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      flex: 1;
+      min-height: 44px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 10px 14px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: var(--card); color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+
+    .saved-list { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .saved-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 50;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Φάση 4 (Evaluation) — ΚΤΕΛ Αχαΐας Mobile</h1>
+      <p>Ενημερωμένη Συγκατάθεση • SUS (0–100) • Raw NASA-TLX (0–100) • Αυτόματη Εξαγωγή CSV</p>
+    </header>
+
+    <div class="tabs">
+      <button id="t-1" class="tab active" onclick="showTab(1)">1. Προφίλ</button>
+      <button id="t-2" class="tab" onclick="showTab(2)">2. Παλιό</button>
+      <button id="t-3" class="tab" onclick="showTab(3)">3. Νέο</button>
+      <button id="t-4" class="tab" onclick="showTab(4)">4. Σύνοψη (<span id="saved-cnt">0</span>)</button>
+    </div>
+
+    <!-- TAB 1: Profile & Informed Consent -->
+    <section id="sec-1" class="card">
+      <h2>1. Στοιχεία Συμμετέχοντα & Ενημερωμένη Συγκατάθεση</h2>
+      <div class="grid2">
+        <label class="field">Κωδικός Συμμετέχοντα
+          <select id="f-id">
+            <option>Pilot1</option><option>Pilot2</option>
+            <option selected>E1</option><option>E2</option><option>E3</option><option>E4</option><option>E5</option>
+            <option>E6</option><option>E7</option><option>E8</option><option>E9</option><option>E10</option>
+            <option>E11</option><option>E12</option><option>E13</option><option>E14</option><option>E15</option>
+          </select>
+        </label>
+        <label class="field">Ομάδα / Τύπος Δοκιμής
+          <select id="f-order">
+            <option value="New_Only">Μόνο Νέο Πρωτότυπο (E6–E10 — Γρήγορο)</option>
+            <option value="Old_Only">Μόνο Παλιό ktelbus.gr (E1–E5)</option>
+            <option value="Old->New">Και τα δύο: Παλιό → Νέο (Ομάδα Α)</option>
+            <option value="New->Old">Και τα δύο: Νέο → Παλιό (Ομάδα Β)</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid3">
+        <label class="field">Ηλικία
+          <input id="f-age" type="number" min="16" max="85" placeholder="π.χ. 22" />
+        </label>
+        <label class="field">Φύλο
+          <select id="f-gender">
+            <option>Άνδρας</option><option>Γυναίκα</option><option>Άλλο / Δεν δηλώνω</option>
+          </select>
+        </label>
+        <label class="field">Χρήση ΚΤΕΛ Mobile
+          <select id="f-prior">
+            <option>Ποτέ</option><option>Σπάνια</option><option>Συχνά</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="consent-box">
+        <strong>Ενημερωμένη Συγκατάθεση Συμμετοχής:</strong><br/>
+        Συμμετέχετε εθελοντικά σε συγκριτική αξιολόγηση ευχρηστίας δύο εκδόσεων της mobile ιστοσελίδας του ΚΤΕΛ Ν. Αχαΐας (στο πλαίσιο του μαθήματος Αλληλεπίδραση Ανθρώπου–Υπολογιστή, Παν. Πατρών). Αξιολογούνται αποκλειστικά οι διεπαφές και όχι οι ικανότητές σας. Δεν πραγματοποιείται καμία πραγματική κράτηση ή πληρωμή. Όλα τα δεδομένα συλλέγονται ανώνυμα (με κωδικό E1–E15) για ακαδημαϊκή ανάλυση και μπορείτε να αποχωρήσετε οποιαδήποτε στιγμή.
+      </div>
+      <label class="check-row">
+        <input id="f-consent" type="checkbox" />
+        <span>Διάβασα τα παραπάνω και συμφωνώ να συμμετάσχω ανώνυμα στη δοκιμή.</span>
+      </label>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="showTab(document.getElementById('f-order').value==='New_Only'?3:2)">Συνέχεια στο Ερωτηματολόγιο →</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: OLD SYSTEM -->
+    <section id="sec-2" class="card hidden">
+      <h2>2. Παλιό Σύστημα (ktelbus.gr)</h2>
+      <div class="grid2">
+        <label class="field">Διαδρομή
+          <select id="old-route">
+            <option value="R1 (Πάτρα->Αθήνα)">R1 (Πάτρα → Αθήνα)</option>
+            <option value="R2 (Πάτρα->Θεσσαλονίκη)">R2 (Πάτρα → Θεσσαλονίκη)</option>
+            <option value="R2 (Αθήνα->Πάτρα)">R2 (Αθήνα → Πάτρα)</option>
+          </select>
+        </label>
+        <label class="field">Ολοκλήρωση
+          <select id="old-comp">
+            <option>Επιτυχής</option><option>Με βοήθεια</option><option>Αποτυχία</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label class="field">Χρόνος (sec)<input id="old-time" type="number" min="0" placeholder="π.χ. 240" /></label>
+        <label class="field">Πλήθος Taps<input id="old-taps" type="number" min="0" placeholder="π.χ. 48" /></label>
+        <label class="field">Σφάλματα<input id="old-err" type="number" min="0" placeholder="π.χ. 5" /></label>
+        <label class="field">Πισωγυρίσματα<input id="old-back" type="number" min="0" placeholder="π.χ. 3" /></label>
+      </div>
+
+      <h3>Ερωτηματολόγιο SUS — Παλιό Σύστημα (1 = Διαφωνώ απόλυτα, 5 = Συμφωνώ απόλυτα)</h3>
+      <div id="sus-old"></div>
+      <div class="score-pill"><span>Σκορ SUS (Παλιό):</span><span id="score-sus-old">— / 100</span></div>
+
+      <h3>Ερωτηματολόγιο NASA-TLX — Παλιό Σύστημα (0 = Πολύ χαμηλά, 100 = Πολύ υψηλά)</h3>
+      <div id="tlx-old"></div>
+      <div class="score-pill"><span>Raw NASA-TLX (Παλιό):</span><span id="score-tlx-old">50,0 / 100</span></div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="showTab(1)">← Προφίλ</button>
+        <button class="btn btn-primary" onclick="showTab(3)">Συνέχεια → Νέο Πρωτότυπο</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: NEW PROTOTYPE -->
+    <section id="sec-3" class="card hidden">
+      <h2>3. Νέο Πρωτότυπο (03_prototyping/index.html)</h2>
+      <div class="grid2">
+        <label class="field">Διαδρομή
+          <select id="new-route">
+            <option value="R2 (Πάτρα->Θεσσαλονίκη)">R2 (Πάτρα → Θεσσαλονίκη)</option>
+            <option value="R1 (Πάτρα->Αθήνα)">R1 (Πάτρα → Αθήνα)</option>
+            <option value="R2 (Αθήνα->Πάτρα)">R2 (Αθήνα → Πάτρα)</option>
+          </select>
+        </label>
+        <label class="field">Ολοκλήρωση
+          <select id="new-comp">
+            <option>Επιτυχής</option><option>Με βοήθεια</option><option>Αποτυχία</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label class="field">Χρόνος (sec)<input id="new-time" type="number" min="0" placeholder="από Μετρήσεις" /></label>
+        <label class="field">Πλήθος Taps<input id="new-taps" type="number" min="0" placeholder="από Μετρήσεις" /></label>
+        <label class="field">Σφάλματα<input id="new-err" type="number" min="0" placeholder="από Μετρήσεις" /></label>
+        <label class="field">Πισωγυρίσματα<input id="new-back" type="number" min="0" placeholder="από Μετρήσεις" /></label>
+      </div>
+
+      <h3>Ερωτηματολόγιο SUS — Νέο Πρωτότυπο (1 = Διαφωνώ απόλυτα, 5 = Συμφωνώ απόλυτα)</h3>
+      <div id="sus-new"></div>
+      <div class="score-pill"><span>Σκορ SUS (Νέο):</span><span id="score-sus-new">— / 100</span></div>
+
+      <h3>Ερωτηματολόγιο NASA-TLX — Νέο Πρωτότυπο (0 = Πολύ χαμηλά, 100 = Πολύ υψηλά)</h3>
+      <div id="tlx-new"></div>
+      <div class="score-pill"><span>Raw NASA-TLX (Νέο):</span><span id="score-tlx-new">50,0 / 100</span></div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="showTab(2)">← Παλιό</button>
+        <button class="btn btn-primary" onclick="showTab(4)">Συνέχεια → Συγκριτικά & CSV</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: POST-INTERVIEW & EXPORT -->
+    <section id="sec-4" class="card hidden">
+      <h2>4. Συγκριτικές Ερωτήσεις & Εξαγωγή CSV</h2>
+      <label class="field">Ποιο σύστημα προτιμάς συνολικά;
+        <select id="f-pref">
+          <option>Νέο Πρωτότυπο</option><option>Παλιό ktelbus.gr</option><option>Κανένα / Ίδια</option>
+        </select>
+      </label>
+      <label class="field">Ποια ήταν η μεγαλύτερη βελτίωση που παρατήρησες στο Νέο;
+        <textarea id="f-best" placeholder="π.χ. ξεκάθαρη μπάρα βημάτων, εκπτώσεις 50%/25%, υπόμνημα θέσεων, λιγότερα πεδία..."></textarea>
+      </label>
+      <label class="field">Υπάρχει κάτι που θα βελτίωνες ακόμα και στο Νέο πρωτότυπο;
+        <textarea id="f-sugg" placeholder="π.χ. προτάσεις συμμετέχοντα..."></textarea>
+      </label>
+
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="saveParticipant()">✓ Αποθήκευση Συμμετέχοντα</button>
+        <button class="btn btn-outline" onclick="resetCurrentForm()">Καθαρισμός Φόρμας</button>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
+
+      <h2>Αποθηκευμένοι Συμμετέχοντες (<span id="saved-cnt-2">0</span>)</h2>
+      <div id="saved-list" class="saved-list"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="downloadCSV()">⬇ Λήψη evaluation_data.csv</button>
+        <button class="btn btn-outline" onclick="copyCSV()">📋 Αντιγραφή CSV</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SUS_QUESTIONS = [
+      '1. Νομίζω ότι θα ήθελα να χρησιμοποιώ αυτό το σύστημα συχνά.',
+      '2. Βρήκα το σύστημα άσκοπα περίπλοκο.',
+      '3. Θεώρησα ότι το σύστημα ήταν εύκολο στη χρήση.',
+      '4. Νομίζω ότι θα χρειαζόμουν βοήθεια από τεχνικό για να το χρησιμοποιήσω.',
+      '5. Βρήκα ότι οι διάφορες λειτουργίες ήταν καλά ενσωματωμένες.',
+      '6. Θεώρησα ότι υπήρχε υπερβολική ασυνέπεια στο σύστημα.',
+      '7. Φαντάζομαι ότι οι περισσότεροι θα μάθαιναν να το χρησιμοποιούν πολύ γρήγορα.',
+      '8. Βρήκα το σύστημα πολύ δύσχρηστο.',
+      '9. Ένιωσα μεγάλη αυτοπεποίθηση χρησιμοποιώντας το σύστημα.',
+      '10. Χρειάστηκε να μάθω πολλά πράγματα πριν μπορέσω να το χρησιμοποιήσω.'
+    ];
+
+    const TLX_DIMS = [
+      { key: 'mental', name: 'Νοητική Απαίτηση', desc: 'Πόση σκέψη, απόφαση ή αναζήτηση χρειάστηκε;', lo: 'Πολύ χαμηλή', hi: 'Πολύ υψηλή' },
+      { key: 'physical', name: 'Σωματική Απαίτηση', desc: 'Πόσα περιττά πατήματα/scroll και κόπωση χειρισμού υπήρξαν;', lo: 'Πολύ χαμηλή', hi: 'Πολύ υψηλή' },
+      { key: 'temporal', name: 'Χρονική Πίεση', desc: 'Πόσο χρονοβόρα ή πιεστική φάνηκε η διαδικασία;', lo: 'Πολύ χαμηλή', hi: 'Πολύ υψηλή' },
+      { key: 'performance', name: 'Αποτυχία Επίδοσης', desc: 'Πόσο ικανοποιημένος είσαι από την επιτυχία σου; (0 = Τέλεια επιτυχία, 100 = Αποτυχία)', lo: '0 = Τέλεια', hi: '100 = Αποτυχία' },
+      { key: 'effort', name: 'Προσπάθεια', desc: 'Πόσο σκληρά χρειάστηκε να προσπαθήσεις για να ολοκληρώσεις την κράτηση;', lo: 'Πολύ χαμηλή', hi: 'Πολύ υψηλή' },
+      { key: 'frustration', name: 'Εκνευρισμός / Σύγχυση', desc: 'Πόσο εκνευρισμό, άγχος ή σύγχυση ένιωσες;', lo: 'Καθόλου', hi: 'Πάρα πολύ' }
+    ];
+
+    const ans = {
+      old: { sus: Array(10).fill(null), tlx: { mental: 50, physical: 50, temporal: 50, performance: 50, effort: 50, frustration: 50 } },
+      new: { sus: Array(10).fill(null), tlx: { mental: 50, physical: 50, temporal: 50, performance: 50, effort: 50, frustration: 50 } }
+    };
+
+    const STORAGE_KEY = 'hci_ktel_eval_v1';
+    const CSV_HEADER = 'Participant_ID,Order_Group,Age,Gender,Prior_Usage,Consent_Timestamp,Old_Route,Old_Completion,Old_Time_Sec,Old_Taps,Old_Errors,Old_Backtracks,Old_SUS,Old_TLX_Mental,Old_TLX_Physical,Old_TLX_Temporal,Old_TLX_Performance,Old_TLX_Effort,Old_TLX_Frustration,Old_NASA_TLX,New_Route,New_Completion,New_Time_Sec,New_Taps,New_Errors,New_Backtracks,New_SUS,New_TLX_Mental,New_TLX_Physical,New_TLX_Temporal,New_TLX_Performance,New_TLX_Effort,New_TLX_Frustration,New_NASA_TLX,Preferred_System,Best_Improvement,Further_Suggestion';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function showTab(n) {
+      [1,2,3,4].forEach(i => {
+        document.getElementById('sec-' + i).classList.toggle('hidden', i !== n);
+        document.getElementById('t-' + i).classList.toggle('active', i === n);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function calcSUS(arr) {
+      if (arr.some(v => v === null)) return null;
+      let sum = 0;
+      arr.forEach((v, i) => { sum += (i % 2 === 0) ? (v - 1) : (5 - v); });
+      return +(sum * 2.5).toFixed(1);
+    }
+
+    function calcTLX(obj) {
+      const vals = Object.values(obj);
+      return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+    }
+
+    function renderQuestionnaire(sys) {
+      const susEl = document.getElementById('sus-' + sys);
+      susEl.innerHTML = SUS_QUESTIONS.map((q, idx) => `
+        <div class="sus-item">
+          <div class="sus-q">${q}</div>
+          <div class="likert">
+            ${[1,2,3,4,5].map(v => `
+              <button type="button" class="likert-btn ${ans[sys].sus[idx]===v?'sel':''}"
+                onclick="ans['${sys}'].sus[${idx}]=${v};renderQuestionnaire('${sys}')">${v}</button>
+            `).join('')}
+          </div>
+          ${idx === 0 ? '<div class="scale-hint"><span>1 = Διαφωνώ απόλυτα</span><span>5 = Συμφωνώ απόλυτα</span></div>' : ''}
+        </div>
+      `).join('');
+
+      const susScore = calcSUS(ans[sys].sus);
+      document.getElementById('score-sus-' + sys).textContent = susScore === null
+        ? `${ans[sys].sus.filter(v=>v!==null).length}/10 απαντημένες`
+        : `${susScore} / 100`;
+
+      const tlxEl = document.getElementById('tlx-' + sys);
+      tlxEl.innerHTML = TLX_DIMS.map(d => `
+        <div class="tlx-item">
+          <div class="tlx-head"><span>${d.name}</span><span id="lbl-${sys}-${d.key}">${ans[sys].tlx[d.key]}</span></div>
+          <div class="tlx-desc">${d.desc}</div>
+          <input type="range" min="0" max="100" step="5" value="${ans[sys].tlx[d.key]}"
+            oninput="ans['${sys}'].tlx['${d.key}']=+this.value;document.getElementById('lbl-${sys}-${d.key}').textContent=this.value;document.getElementById('score-tlx-${sys}').textContent=calcTLX(ans['${sys}'].tlx).toFixed(1)+' / 100'" />
+          <div class="scale-hint"><span>${d.lo}</span><span>${d.hi}</span></div>
+        </div>
+      `).join('');
+      document.getElementById('score-tlx-' + sys).textContent = calcTLX(ans[sys].tlx).toFixed(1) + ' / 100';
+    }
+
+    function csvEsc(val) {
+      const s = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+      return (s.includes(',') || s.includes('"')) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function loadSaved() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveParticipant() {
+      if (!document.getElementById('f-consent').checked) {
+        showToast('Απαιτείται αποδοχή της Ενημερωμένης Συγκατάθεσης (Tab 1)!');
+        showTab(1);
+        return;
+      }
+      const order = document.getElementById('f-order').value;
+      const oldSus = calcSUS(ans.old.sus);
+      const newSus = calcSUS(ans.new.sus);
+      const hasOld = oldSus !== null;
+      const hasNew = newSus !== null;
+      if (order === 'Old_Only' && !hasOld) {
+        showToast('Συμπληρώστε τις 10 ερωτήσεις SUS για το Παλιό σύστημα (Tab 2)!');
+        showTab(2);
+        return;
+      }
+      if (order === 'New_Only' && !hasNew) {
+        showToast('Συμπληρώστε τις 10 ερωτήσεις SUS για το Νέο Πρωτότυπο (Tab 3)!');
+        showTab(3);
+        return;
+      }
+      if ((order === 'Old->New' || order === 'New->Old') && (!hasOld || !hasNew)) {
+        showToast('Συμπληρώστε τις 10 ερωτήσεις SUS και για τα δύο συστήματα (ή επιλέξτε «Μόνο Νέο» / «Μόνο Παλιό» στο Tab 1)!');
+        return;
+      }
+      const row = {
+        Participant_ID: document.getElementById('f-id').value,
+        Order_Group: order,
+        Age: document.getElementById('f-age').value,
+        Gender: document.getElementById('f-gender').value,
+        Prior_Usage: document.getElementById('f-prior').value,
+        Consent_Timestamp: new Date().toISOString().slice(0, 16),
+        Old_Route: hasOld ? document.getElementById('old-route').value : '',
+        Old_Completion: hasOld ? document.getElementById('old-comp').value : '',
+        Old_Time_Sec: hasOld ? document.getElementById('old-time').value : '',
+        Old_Taps: hasOld ? document.getElementById('old-taps').value : '',
+        Old_Errors: hasOld ? document.getElementById('old-err').value : '',
+        Old_Backtracks: hasOld ? document.getElementById('old-back').value : '',
+        Old_SUS: hasOld ? oldSus : '',
+        Old_TLX_Mental: hasOld ? ans.old.tlx.mental : '',
+        Old_TLX_Physical: hasOld ? ans.old.tlx.physical : '',
+        Old_TLX_Temporal: hasOld ? ans.old.tlx.temporal : '',
+        Old_TLX_Performance: hasOld ? ans.old.tlx.performance : '',
+        Old_TLX_Effort: hasOld ? ans.old.tlx.effort : '',
+        Old_TLX_Frustration: hasOld ? ans.old.tlx.frustration : '',
+        Old_NASA_TLX: hasOld ? calcTLX(ans.old.tlx) : '',
+        New_Route: hasNew ? document.getElementById('new-route').value : '',
+        New_Completion: hasNew ? document.getElementById('new-comp').value : '',
+        New_Time_Sec: hasNew ? document.getElementById('new-time').value : '',
+        New_Taps: hasNew ? document.getElementById('new-taps').value : '',
+        New_Errors: hasNew ? document.getElementById('new-err').value : '',
+        New_Backtracks: hasNew ? document.getElementById('new-back').value : '',
+        New_SUS: hasNew ? newSus : '',
+        New_TLX_Mental: hasNew ? ans.new.tlx.mental : '',
+        New_TLX_Physical: hasNew ? ans.new.tlx.physical : '',
+        New_TLX_Temporal: hasNew ? ans.new.tlx.temporal : '',
+        New_TLX_Performance: hasNew ? ans.new.tlx.performance : '',
+        New_TLX_Effort: hasNew ? ans.new.tlx.effort : '',
+        New_TLX_Frustration: hasNew ? ans.new.tlx.frustration : '',
+        New_NASA_TLX: hasNew ? calcTLX(ans.new.tlx) : '',
+        Preferred_System: (hasOld && hasNew) ? document.getElementById('f-pref').value : '',
+        Best_Improvement: document.getElementById('f-best').value,
+        Further_Suggestion: document.getElementById('f-sugg').value
+      };
+
+      const list = loadSaved().filter(x => x.Participant_ID !== row.Participant_ID);
+      list.push(row);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderSavedList();
+      const summary = hasOld && hasNew
+        ? `SUS Παλιό: ${oldSus} vs Νέο: ${newSus}`
+        : hasNew ? `Νέο SUS: ${newSus}, TLX: ${row.New_NASA_TLX}` : `Παλιό SUS: ${oldSus}, TLX: ${row.Old_NASA_TLX}`;
+      showToast(`Αποθηκεύτηκε ο/η ${row.Participant_ID}! (${summary})`);
+    }
+
+    function deleteSaved(id) {
+      const list = loadSaved().filter(x => x.Participant_ID !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderSavedList();
+    }
+
+    function resetCurrentForm() {
+      ['f-age','old-time','old-taps','old-err','old-back','new-time','new-taps','new-err','new-back','f-best','f-sugg']
+        .forEach(id => document.getElementById(id).value = '');
+      document.getElementById('f-consent').checked = false;
+      ans.old.sus = Array(10).fill(null);
+      ans.new.sus = Array(10).fill(null);
+      TLX_DIMS.forEach(d => { ans.old.tlx[d.key] = 50; ans.new.tlx[d.key] = 50; });
+      renderQuestionnaire('old');
+      renderQuestionnaire('new');
+      showTab(1);
+      showToast('Η φόρμα καθαρίστηκε για τον επόμενο συμμετέχοντα.');
+    }
+
+    function buildCSV() {
+      const cols = CSV_HEADER.split(',');
+      const list = loadSaved();
+      const lines = [CSV_HEADER];
+      list.forEach(r => lines.push(cols.map(c => csvEsc(r[c])).join(',')));
+      return lines.join('\n');
+    }
+
+    function downloadCSV() {
+      const blob = new Blob([buildCSV()], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'evaluation_data.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyCSV() {
+      navigator.clipboard.writeText(buildCSV()).then(() => showToast('Αντιγράφηκε το CSV στο clipboard!'));
+    }
+
+    function renderSavedList() {
+      const list = loadSaved();
+      document.getElementById('saved-cnt').textContent = list.length;
+      document.getElementById('saved-cnt-2').textContent = list.length;
+      const el = document.getElementById('saved-list');
+      if (!list.length) {
+        el.innerHTML = '<div style="color:var(--muted);">Δεν υπάρχουν ακόμα αποθηκευμένοι συμμετέχοντες.</div>';
+        return;
+      }
+      el.innerHTML = list.map(r => `
+        <div class="saved-row">
+          <div><strong>${r.Participant_ID}</strong> (${r.Order_Group}) — SUS: ${r.Old_SUS} → <strong>${r.New_SUS}</strong> | TLX: ${r.Old_NASA_TLX} → <strong>${r.New_NASA_TLX}</strong></div>
+          <button class="btn-danger" style="border:none;border-radius:6px;padding:4px 8px;font-weight:700;cursor:pointer;" onclick="deleteSaved('${r.Participant_ID}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    renderQuestionnaire('old');
+    renderQuestionnaire('new');
+    renderSavedList();
+
+    // Auto-fill telemetry when redirected from 03_prototyping/index.html
+    (function hydrateFromQuery() {
+      const q = new URLSearchParams(window.location.search);
+      const mode = q.get('mode');
+      if (mode) document.getElementById('f-order').value = mode;
+      if (q.get('time')) document.getElementById('new-time').value = q.get('time');
+      if (q.get('taps')) document.getElementById('new-taps').value = q.get('taps');
+      if (q.get('err')) document.getElementById('new-err').value = q.get('err');
+      if (q.get('back')) document.getElementById('new-back').value = q.get('back');
+      if (q.get('route')) document.getElementById('new-route').value = q.get('route');
+      if (mode === 'New_Only') {
+        const used = new Set(loadSaved().map(x => x.Participant_ID));
+        const nextId = ['E6','E7','E8','E9','E10','E11','E12'].find(id => !used.has(id)) || 'E6';
+        document.getElementById('f-id').value = nextId;
+        showToast(`Έτοιμο για ${nextId}! Οι μετρήσεις περάστηκαν αυτόματα.`);
+      }
+    })();
+  </script>
+</body>
+</html>
